@@ -1,0 +1,18 @@
+{
+  "amap_key": "",
+  "google_maps_key": "",
+
+  "ai": "off",
+  "ai_sees_google": false,
+
+  "local_ai_model": "",
+  "local_ai_url": "http://127.0.0.1:11434",
+
+  "anthropic_api_key": "",
+  "ai_model": "claude-sonnet-5-6",
+
+  "openai_base_url": "",
+  "openai_model": "",
+  "openai_api_key": "",
+  "openai_json": "object"
+}

@@ -1,0 +1,18 @@
+{
+  // 只给编辑器查类型用。真正跑的时候是 node 直接读 .ts，不经过这份设置。
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["es2023"],
+    "module": "nodenext",
+    "strict": true,
+    // 不产出任何文件
+    "noEmit": true,
+    // 只许用能直接擦掉的类型写法（不能用 enum、namespace 这些），不然 node 跑不了
+    "erasableSyntaxOnly": true,
+    // 只当类型用的引入必须写 import type
+    "verbatimModuleSyntax": true,
+    // 引入别的文件时写全 .ts 后缀
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport-fit=cover 是让底色铺到刘海和底部横条后面。不写“禁止放大”，看不清的人要能放大 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>随机饭店</title>
+  <meta name="theme-color" content="#fff6ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#211812" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="/web/manifest.webmanifest">
+  <link rel="icon" href="/web/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/web/icon-180.png">
+  <link rel="stylesheet" href="/web/style.css">
+  <script type="module" src="/web/app.js"></script>
+</head>
+<body>
+<noscript>这个页面要打开浏览器的 JavaScript 才能用</noscript>
+
+<!--
+  Vue 会把 #app 里面的东西当模板。双花括号里的字、冒号和 @ 开头的属性都是它的写法，
+  用到的名字都在 app.js 的 setup 最后 return 的那一串里。
+  v-cloak：Vue 接手以后会自己去掉它。在那之前靠 style.css 把这一块藏起来，免得闪一下双花括号。
+-->
+<div id="app" v-cloak>
+
+  <!-- 还没有令牌：只有一个框 -->
+  <form v-if="token === ''" class="page token-page" @submit.prevent="use_pasted">
+    <!-- @error：图加载不出来就藏起来，不留一个破图的方块 -->
+    <img class="bowl" src="/web/icon.svg" alt="" @error="$event.target.hidden = true">
+    <h1>随机饭店</h1>
+    <p v-if="token_problem" class="error" role="alert">{{ token_problem }}</p>
+    <label for="token">把带令牌的那条网址整条粘到这里，只粘令牌也行</label>
+    <input id="token" v-model="pasted" type="text"
+      autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button class="big">{{ is_wide ? '存到这个浏览器里' : '存到这台手机上' }}</button>
+  </form>
+
+  <main v-else class="page home" :class="{ busy }">
+
+    <!-- 宽窗口分左右两栏，.left 是左边，.right 是右边。
+         窄窗口上这两层当作不存在（style.css 里的 display: contents），里面的东西照这里的先后从上往下排 -->
+    <div class="left">
+      <!-- 1. 你在哪 -->
+      <section class="where">
+        <div class="line">
+          <!-- may-cut：写了地址的时候，这句话是把下面框里的字再说一遍，太长可以截短（只有宽窗口上截）。
+               定位没成的原因不能截，别处没有 -->
+          <p role="status" :class="{ 'may-cut': place.mode === 'address' && place.is_known }">{{ place.text }}</p>
+          <button type="button" class="plain" :disabled="busy" @click="switch_place">
+            {{ place.mode === 'gps' ? '换个地方' : '换回定位' }}
+          </button>
+        </div>
+        <!-- 键盘上点“完成”只是把键盘收起来，不直接抽，免得误点 -->
+        <form v-if="place.mode === 'address'" @submit.prevent="address_box.blur()">
+          <label for="address">在哪附近找</label>
+          <input id="address" ref="address_box" v-model="place.address" type="text" maxlength="100"
+            placeholder="比如：上海人民广场" enterkeyhint="done" autocomplete="off" :disabled="busy">
+        </form>
+      </section>
+
+      <!-- 窄窗口上，有了店它就不占地方了。用 v-show（只是藏起来）不用 v-if（整个拿掉）：
+           拿掉再放回来，浏览器会重新去要这张图，后台正好断了就成了破图 -->
+      <header v-show="busy || !shown || is_wide" class="hello">
+        <img class="bowl" :class="{ shaking: busy }" src="/web/icon.svg" alt=""
+          @error="$event.target.hidden = true">
+        <h1>随机饭店</h1>
+      </header>
+
+      <!-- 2. 抽一家。正在抽、已经有店了，就变矮一点，把地方让给下面 -->
+      <button type="button" class="big" :class="{ small: busy || shown }" :disabled="busy" @click="draw">
+        {{ busy ? '正在抽……' : '抽一家' }}
+      </button>
+
+      <!-- 宽窗口上，进度和出错的话搬到右边的 #news-place 里去；窄窗口上 disabled，就留在这里不搬。
+           defer 是等整页都画出来再找那个地方，不然它还不存在 -->
+      <Teleport defer to="#news-place" :disabled="!is_wide">
+        <!-- 4. 抽的时候。紧跟在按钮下面，小屏上才看得见。正在等什么放最上面，做完的往下排。
+             aria-live 是让读屏软件把新冒出来的字念出来 -->
+        <div class="news" aria-live="polite">
+          <section v-if="busy" class="progress">
+            <div ref="waiting_line" class="line">
+              <p class="waiting">{{ waiting_for }}</p>
+              <button v-if="can_stop" type="button" class="plain" @click="give_up">算了</button>
+            </div>
+            <p v-if="steps.length > 0" class="steps-title">已经做完的（新的在上）</p>
+            <ul class="steps">
+              <li v-for="step in steps" :key="step.step">✓ {{ step.text }}</li>
+            </ul>
+          </section>
+
+          <!-- 7. 出错 -->
+          <section v-if="error" ref="error_box" class="error">
+            <p>{{ error_text }}</p>
+            <button v-if="error.retry" type="button" class="action" @click="retry">再试一次</button>
+          </section>
+        </div>
+      </Teleport>
+
+      <!-- 3. 条件。平时收着，details 是浏览器自带的，点 summary 就会展开。
+           宽窗口上一直摊开，不许它改 filters_open：不然拉窄了还是开着的 -->
+      <details class="filters" :open="is_wide || filters_open"
+        @toggle="is_wide || (filters_open = $event.target.open)">
+        <summary>条件：{{ filters_text }}</summary>
+        <!-- 抽的时候不让改：改了，回来的店就和条件对不上了 -->
+        <fieldset :disabled="busy">
+          <legend>范围</legend>
+          <div class="choices">
+            <label v-for="choice in RADIUS_CHOICES" :key="choice.text">
+              <input v-model="filters.radius_m" type="radio" name="radius" :value="choice.value">
+              <span>{{ choice.text }}</span>
+            </label>
+          </div>
+
+          <label for="budget">人均不超过多少（当地的钱）</label>
+          <input id="budget" v-model="filters.budget" type="number" min="1" step="any"
+            inputmode="decimal" placeholder="不填就是不限">
+
+          <label for="avoid">不想吃的</label>
+          <input id="avoid" v-model="filters.avoid" type="text" maxlength="200" placeholder="比如：火锅、烧烤">
+
+          <!-- 这句话只有 AI 看得懂，没开 AI 就不问。template 只是把两样包在一起，页面上没有它 -->
+          <template v-if="has_ai">
+            <label for="want">这次想吃点什么（一句话，给 AI 看的）</label>
+            <input id="want" v-model="want" type="text" maxlength="200" placeholder="比如：想吃点热乎的">
+          </template>
+
+          <label class="switch">
+            <input v-model="filters.any_time" type="checkbox">
+            现在没开的也算
+          </label>
+        </fieldset>
+      </details>
+    </div>
+
+    <div class="right">
+      <div id="news-place"></div>
+
+      <!-- 还没抽的时候，右边不能空着一大块 -->
+      <p v-if="is_wide && !shown && !busy && !error" class="hint">点左边的“抽一家”，抽出来的店放在这里</p>
+
+      <!-- 5. 结果。外面这一层不动，滚过来时对准的是它；弹出来的动画只做在里面那张卡片上。
+           对准正在变大的卡片，算出来的位置是偏的。
+           key 换了，Vue 就当成一张新卡片，动画会再放一遍 -->
+      <div v-if="shown && !busy" ref="card" class="card-place">
+        <article :key="shown.id" class="card">
+          <p v-if="is_old" class="fine">这是按之前的条件抽的</p>
+          <div v-if="result.notes.length > 0" class="notes">
+            <p v-for="(note, i) in result.notes" :key="i"><strong>注意：</strong>{{ note }}</p>
+          </div>
+
+          <h2>{{ shown.name }}</h2>
+          <p class="facts">{{ facts.join(' · ') }}</p>
+          <!-- 同名的地方很多，查错了人要看得出来 -->
+          <p v-if="result.where.resolved" class="fine">
+            “{{ result.where.address }}”查到的是：{{ result.where.resolved }}
+          </p>
+
+          <!-- 从这里往下单独包一层：底下那排按钮贴着屏幕底的时候，只能在这一层里面动，
+               所以怎么都盖不到上面的店名 -->
+          <div class="more">
+            <!-- .reasons、.program-says、.why 三层是给宽窗口横着排用的，窄窗口上当作不存在 -->
+            <div class="reasons">
+              <div class="program-says">
+                <div class="why">
+                  <h3>为什么是它</h3>
+                  <ul>
+                    <li v-for="(why, i) in shown.why" :key="i">{{ why }}</li>
+                  </ul>
+                </div>
+
+                <div v-if="shown.watch_out.length > 0" class="watch-out">
+                  <h3>要小心</h3>
+                  <ul>
+                    <li v-for="(text, i) in shown.watch_out" :key="i">{{ text }}</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- 上面是程序写的事实，这一块是 AI 说的。分开放，好让人知道哪句该留个心眼 -->
+              <section v-if="ai_words.why.length + ai_words.watch_out.length > 0" class="ai-says">
+                <h3>AI 怎么看</h3>
+                <ul v-if="ai_words.why.length > 0">
+                  <li v-for="(why, i) in ai_words.why" :key="i">{{ why }}</li>
+                </ul>
+                <ul v-if="ai_words.watch_out.length > 0">
+                  <li v-for="(text, i) in ai_words.watch_out" :key="i"><strong>留意：</strong>{{ text }}</li>
+                </ul>
+              </section>
+            </div>
+
+            <div class="actions">
+              <div class="bar">
+                <p v-if="copy_text" class="copied" role="status">{{ copy_text }}</p>
+                <div class="buttons">
+                  <a v-if="shown.links.map" class="action main" :href="shown.links.map"
+                    target="_blank" rel="noopener noreferrer">导航过去</a>
+                  <button type="button" class="action main" @click="change">换一家</button>
+                </div>
+                <div class="buttons">
+                  <a v-if="shown.links.xiaohongshu" class="action" :href="shown.links.xiaohongshu">在小红书搜</a>
+                  <button type="button" class="action" @click="copy_name">复制店名</button>
+                </div>
+              </div>
+            </div>
+
+            <p class="fine">
+              {{ pool_text }} ·
+              <!-- Google 要求写明是它的资料，“Google Maps”不许翻译、不许拆成两行 -->
+              <span v-if="shown.source === 'google'" class="google" translate="no">Google Maps</span>
+              <span v-else>{{ shown.source === 'amap' ? '高德地图' : '编的样例，没用地图' }}</span>
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <!-- 备选只在宽窗口上摆，窄窗口地方小，点“换一家”才看到。
+           条件或者地方变了，“换一家”会重新去问，轮不到它们，这时候就不摆 -->
+      <section v-if="is_wide && shown && !busy && !is_old && backups.length > 0" class="backups">
+        <p>
+          {{ backups_text }}
+          <!-- 这几家的资料也是 Google 的，也要写明 -->
+          <span v-if="shown.source === 'google'" class="google" translate="no">Google Maps</span>
+        </p>
+        <ul>
+          <li v-for="one in backups" :key="one.id">
+            <h3>{{ one.name }}</h3>
+            <p class="fine">
+              <!-- 小卡窄，常要折行。一样一个 span，折行时就不会把“营业到 21:00”从中间拆开 -->
+              <span v-for="(fact, i) in say_facts(one)" :key="i">{{ i > 0 ? '· ' : '' }}{{ fact }}</span>
+            </p>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

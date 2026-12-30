@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- 底色铺满整个方块：圆角由手机自己切。要紧的东西都画在中间，切成圆的也不会少一块 -->
+  <rect width="512" height="512" fill="#ff8f45"/>
+  <!-- 一双筷子 -->
+  <g stroke="#7a3d17" stroke-width="20" stroke-linecap="round">
+    <path d="M318 92 L262 250"/>
+    <path d="M368 110 L300 250"/>
+  </g>
+  <!-- 米饭 -->
+  <path d="M128 252 C134 196 182 178 214 190 C238 164 296 166 314 192 C352 180 384 206 386 252 Z" fill="#ffffff"/>
+  <!-- 碗 -->
+  <path d="M100 252 H412 C412 346 352 404 256 404 C160 404 100 346 100 252 Z" fill="#fff1dc"/>
+  <rect x="204" y="396" width="104" height="26" rx="10" fill="#f2d3ab"/>
+  <rect x="86" y="236" width="340" height="34" rx="17" fill="#d4480f"/>
+  <!-- 碗上的脸 -->
+  <circle cx="208" cy="318" r="13" fill="#4a2512"/>
+  <circle cx="304" cy="318" r="13" fill="#4a2512"/>
+  <path d="M236 334 Q256 356 276 334" fill="none" stroke="#4a2512" stroke-width="10" stroke-linecap="round"/>
+  <ellipse cx="178" cy="342" rx="18" ry="11" fill="#ffb48a"/>
+  <ellipse cx="334" cy="342" rx="18" ry="11" fill="#ffb48a"/>
+</svg>

@@ -1,0 +1,26 @@
+{
+  "name": "random-restaurant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "随机饭店：按位置找附近的饭店，筛一遍，加权随机抽几家，定一家，说清为什么。",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Flora-Alex/random-restaurant-app.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Flora-Alex/random-restaurant-app/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "fandian": "node src/cli.ts",
+    "serve": "node src/server.ts",
+    "mcp": "node src/mcp.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0"
+  }
+}

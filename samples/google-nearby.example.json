@@ -1,0 +1,312 @@
+{
+  "places": [
+    {
+      "id": "ChIJEXAMPLE01",
+      "primaryType": "ramen_restaurant",
+      "location": {
+        "latitude": 35.6806463,
+        "longitude": 139.7652273
+      },
+      "googleMapsUri": "https://maps.google.com/?cid=example-1",
+      "utcOffsetMinutes": 540,
+      "displayName": {
+        "text": "虚构样样都有拉面",
+        "languageCode": "zh-CN"
+      },
+      "primaryTypeDisplayName": {
+        "text": "拉面馆",
+        "languageCode": "zh-CN"
+      },
+      "shortFormattedAddress": "样例町 1-1（编的）",
+      "businessStatus": "OPERATIONAL",
+      "rating": 4.4,
+      "userRatingCount": 1204,
+      "priceLevel": "PRICE_LEVEL_INEXPENSIVE",
+      "priceRange": {
+        "startPrice": {
+          "currencyCode": "JPY",
+          "units": "1000"
+        },
+        "endPrice": {
+          "currencyCode": "JPY",
+          "units": "2000"
+        }
+      },
+      "currentOpeningHours": {
+        "openNow": true,
+        "nextCloseTime": "2026-12-29T14:00:00Z"
+      }
+    },
+    {
+      "id": "ChIJEXAMPLE02",
+      "primaryType": "japanese_restaurant",
+      "location": {
+        "latitude": 35.6794069,
+        "longitude": 139.7681294
+      },
+      "googleMapsUri": "https://maps.google.com/?cid=example-2",
+      "utcOffsetMinutes": 540,
+      "displayName": {
+        "text": "没这家没带营业时间食堂",
+        "languageCode": "zh-CN"
+      },
+      "primaryTypeDisplayName": {
+        "text": "日本餐厅",
+        "languageCode": "zh-CN"
+      },
+      "shortFormattedAddress": "样例町 2-1（编的）",
+      "businessStatus": "OPERATIONAL",
+      "rating": 4,
+      "userRatingCount": 52
+    },
+    {
+      "id": "ChIJEXAMPLE03",
+      "primaryType": "japanese_izakaya_restaurant",
+      "location": {
+        "latitude": 35.6785927,
+        "longitude": 139.7638902
+      },
+      "googleMapsUri": "https://maps.google.com/?cid=example-3",
+      "utcOffsetMinutes": 540,
+      "displayName": {
+        "text": "空气只有价位档居酒屋",
+        "languageCode": "zh-CN"
+      },
+      "primaryTypeDisplayName": {
+        "text": "居酒屋",
+        "languageCode": "zh-CN"
+      },
+      "shortFormattedAddress": "样例町 3-1（编的）",
+      "businessStatus": "OPERATIONAL",
+      "rating": 4.6,
+      "userRatingCount": 9,
+      "priceLevel": "PRICE_LEVEL_MODERATE",
+      "currentOpeningHours": {
+        "openNow": true,
+        "nextCloseTime": "2026-12-29T16:00:00Z"
+      }
+    },
+    {
+      "id": "ChIJEXAMPLE04",
+      "primaryType": "sushi_restaurant",
+      "location": {
+        "latitude": 35.6816997,
+        "longitude": 139.7705891
+      },
+      "googleMapsUri": "https://maps.google.com/?cid=example-4",
+      "utcOffsetMinutes": 540,
+      "displayName": {
+        "text": "假装只有价格下限寿司",
+        "languageCode": "zh-CN"
+      },
+      "primaryTypeDisplayName": {
+        "text": "寿司店",
+        "languageCode": "zh-CN"
+      },
+      "shortFormattedAddress": "样例町 4-1（编的）",
+      "businessStatus": "OPERATIONAL",
+      "rating": 4.8,
+      "userRatingCount": 214,
+      "priceLevel": "PRICE_LEVEL_VERY_EXPENSIVE",
+      "priceRange": {
+        "startPrice": {
+          "currencyCode": "JPY",
+          "units": "10000"
+        }
+      },
+      "currentOpeningHours": {
+        "openNow": true,
+        "nextCloseTime": "2026-12-29T13:00:00Z"
+      }
+    },
+    {
+      "id": "ChIJEXAMPLE05",
+      "primaryType": "japanese_restaurant",
+      "location": {
+        "latitude": 35.6766365,
+        "longitude": 139.7691448
+      },
+      "googleMapsUri": "https://maps.google.com/?cid=example-5",
+      "utcOffsetMinutes": 540,
+      "displayName": {
+        "text": "编的暂停营业天妇罗",
+        "languageCode": "zh-CN"
+      },
+      "primaryTypeDisplayName": {
+        "text": "日本餐厅",
+        "languageCode": "zh-CN"
+      },
+      "shortFormattedAddress": "样例町 5-1（编的）",
+      "businessStatus": "CLOSED_TEMPORARILY",
+      "rating": 4.5,
+      "userRatingCount": 203
+    },
+    {
+      "id": "ChIJEXAMPLE06",
+      "primaryType": "western_restaurant",
+      "location": {
+        "latitude": 35.6865139,
+        "longitude": 139.7682535
+      },
+      "googleMapsUri": "https://maps.google.com/?cid=example-6",
+      "utcOffsetMinutes": 540,
+      "displayName": {
+        "text": "不存在的永久关闭洋食",
+        "languageCode": "zh-CN"
+      },
+      "primaryTypeDisplayName": {
+        "text": "西餐厅",
+        "languageCode": "zh-CN"
+      },
+      "shortFormattedAddress": "样例町 6-1（编的）",
+      "businessStatus": "CLOSED_PERMANENTLY",
+      "rating": 4.1,
+      "userRatingCount": 88
+    },
+    {
+      "id": "ChIJEXAMPLE07",
+      "primaryType": "western_restaurant",
+      "location": {
+        "latitude": 35.6865858,
+        "longitude": 139.7688766
+      },
+      "googleMapsUri": "https://maps.google.com/?cid=example-7",
+      "utcOffsetMinutes": 540,
+      "displayName": {
+        "text": "还没开业的编的店",
+        "languageCode": "zh-CN"
+      },
+      "primaryTypeDisplayName": {
+        "text": "西餐厅",
+        "languageCode": "zh-CN"
+      },
+      "shortFormattedAddress": "样例町 7-1（编的）",
+      "businessStatus": "FUTURE_OPENING"
+    },
+    {
+      "id": "ChIJEXAMPLE08",
+      "primaryType": "yakitori_restaurant",
+      "location": {
+        "latitude": 35.684549,
+        "longitude": 139.7647196
+      },
+      "googleMapsUri": "https://maps.google.com/?cid=example-8",
+      "utcOffsetMinutes": 540,
+      "displayName": {
+        "text": "查无此店等下才开烧鸟",
+        "languageCode": "zh-CN"
+      },
+      "primaryTypeDisplayName": {
+        "text": "烤鸡肉串餐厅",
+        "languageCode": "zh-CN"
+      },
+      "shortFormattedAddress": "样例町 8-1（编的）",
+      "businessStatus": "OPERATIONAL",
+      "rating": 4.2,
+      "userRatingCount": 167,
+      "currentOpeningHours": {
+        "openNow": false,
+        "nextOpenTime": "2026-12-29T11:00:00Z"
+      }
+    },
+    {
+      "id": "ChIJEXAMPLE09",
+      "primaryType": "japanese_restaurant",
+      "location": {
+        "latitude": 35.6786019,
+        "longitude": 139.7668202
+      },
+      "googleMapsUri": "https://maps.google.com/?cid=example-9",
+      "utcOffsetMinutes": 540,
+      "displayName": {
+        "text": "纸上明天才开荞麦面",
+        "languageCode": "zh-CN"
+      },
+      "primaryTypeDisplayName": {
+        "text": "日本餐厅",
+        "languageCode": "zh-CN"
+      },
+      "shortFormattedAddress": "样例町 9-1（编的）",
+      "businessStatus": "OPERATIONAL",
+      "rating": 4.2,
+      "userRatingCount": 154,
+      "priceRange": {
+        "startPrice": {
+          "currencyCode": "JPY",
+          "units": "1000"
+        },
+        "endPrice": {
+          "currencyCode": "JPY",
+          "units": "1500"
+        }
+      },
+      "currentOpeningHours": {
+        "nextOpenTime": "2026-12-30T02:00:00Z"
+      }
+    },
+    {
+      "id": "ChIJEXAMPLE10",
+      "primaryType": "fast_food_restaurant",
+      "location": {
+        "latitude": 35.6813874,
+        "longitude": 139.7657916
+      },
+      "googleMapsUri": "https://maps.google.com/?cid=example-10",
+      "utcOffsetMinutes": 540,
+      "displayName": {
+        "text": "空想好几天不关门牛肉饭",
+        "languageCode": "zh-CN"
+      },
+      "primaryTypeDisplayName": {
+        "text": "快餐店",
+        "languageCode": "zh-CN"
+      },
+      "shortFormattedAddress": "样例町 10-1（编的）",
+      "businessStatus": "OPERATIONAL",
+      "rating": 3.6,
+      "userRatingCount": 1450,
+      "priceLevel": "PRICE_LEVEL_INEXPENSIVE",
+      "currentOpeningHours": {
+        "openNow": true,
+        "nextCloseTime": "2027-01-01T13:00:00Z"
+      }
+    },
+    {
+      "id": "ChIJEXAMPLE11",
+      "primaryType": "cafe",
+      "location": {
+        "latitude": 35.6818152,
+        "longitude": 139.7691808
+      },
+      "googleMapsUri": "https://maps.google.com/?cid=example-11",
+      "utcOffsetMinutes": 540,
+      "displayName": {
+        "text": "虚构混进来的咖啡馆",
+        "languageCode": "zh-CN"
+      },
+      "primaryTypeDisplayName": {
+        "text": "咖啡馆",
+        "languageCode": "zh-CN"
+      },
+      "shortFormattedAddress": "样例町 11-1（编的）",
+      "businessStatus": "OPERATIONAL",
+      "rating": 4.3,
+      "userRatingCount": 287,
+      "currentOpeningHours": {
+        "openNow": true,
+        "nextCloseTime": "2026-12-29T11:00:00Z"
+      }
+    },
+    {
+      "id": "ChIJEXAMPLE12",
+      "location": {
+        "latitude": 35.683,
+        "longitude": 139.7702
+      },
+      "displayName": {
+        "text": "梦里只有名字和位置的店",
+        "languageCode": "zh-CN"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+*.log
+
+# 钥匙只放环境变量或 ~/.random-restaurant/config.json，不进仓库
+.env
+.env.*
+config.json
+
+# 小本子、在这个文件夹里开 Claude Code 时生成的本机设置
+notebook*.json
+.claude/settings.local.json

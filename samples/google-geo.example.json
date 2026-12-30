@@ -1,0 +1,10 @@
+{
+  "places": [
+    {
+      "id": "ChIJEXAMPLEGEO01",
+      "formattedAddress": "样例都编的区样例町 1-1",
+      "location": { "latitude": 35.6812, "longitude": 139.7671 },
+      "displayName": { "text": "编的车站", "languageCode": "zh-CN" }
+    }
+  ]
+}

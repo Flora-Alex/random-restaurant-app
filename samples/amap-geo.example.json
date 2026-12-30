@@ -1,0 +1,24 @@
+{
+  "status": "1",
+  "info": "OK",
+  "infocode": "10000",
+  "count": "1",
+  "geocodes": [
+    {
+      "formatted_address": "样例市样例区编的广场",
+      "country": "中国",
+      "province": "样例市",
+      "citycode": "000",
+      "city": "样例市",
+      "district": "样例区",
+      "township": [],
+      "neighborhood": { "name": [], "type": [] },
+      "building": { "name": [], "type": [] },
+      "adcode": "000000",
+      "street": [],
+      "number": [],
+      "location": "121.478200,31.228500",
+      "level": "兴趣点"
+    }
+  ]
+}

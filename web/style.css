@@ -1,0 +1,959 @@
+/* 颜色都在最上面，要换口味改这里就行。深色那一份只换颜色，别的都不动。
+   字和底色的对比都在 4.5 以上（算过），换颜色的时候留意别让字看不清。 */
+:root {
+  color-scheme: light dark; /* 告诉浏览器两种都有，输入框、滚动条这些自带的东西也跟着变 */
+
+  --page: #fff6ea;
+  --side: #ffecd8; /* 宽窗口上左边那一栏的底 */
+  --card: #ffffff;
+  --text: #43281a;
+  --soft: #7d5a45; /* 不那么要紧的字 */
+  --line: #a5816a; /* 输入框的边 */
+
+  --main: #cf4a12; /* “抽一家”和要紧的按钮 */
+  --main-edge: #96310a; /* 按钮底下那道厚边，看着像能按下去 */
+  --on-main: #ffffff;
+  --action: #ffe6d1; /* 别的按钮 */
+  --on-action: #a83a0a;
+  --side-action: #ffffff; /* 左边那一栏里的小按钮：--action 和那一栏的底太像，看不出是按钮 */
+
+  --notes: #ffe08a;
+  --on-notes: #5a3b00;
+  --watch: #ffe9dd;
+  --on-watch: #6b2a12;
+  --error: #ffe1de;
+  --on-error: #7a1f1f;
+  --google: #5e5e5e; /* Google 只许它的名字用白、#1f1f1f、#5e5e5e 这三种颜色 */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #211812;
+    --side: #2b2019;
+    --card: #30241c;
+    --text: #fbeee0;
+    --soft: #d2b8a4;
+    --line: #a08570;
+
+    --main: #ff9d61;
+    --main-edge: #b85c26;
+    --on-main: #2a1206;
+    --action: #4a3021;
+    --on-action: #ffc9a3;
+    --side-action: #4a3021;
+
+    --notes: #574100;
+    --on-notes: #ffe7a6;
+    --watch: #4b2719;
+    --on-watch: #ffd9c6;
+    --error: #5a2020;
+    --on-error: #ffd3ce;
+    --google: #ffffff;
+  }
+}
+
+/* ---------- 打底 ---------- */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[v-cloak] {
+  display: none;
+}
+
+/* 下面的大小都用 rem（跟着 html 的字号走），系统里把字调大，整个页面一起变大 */
+html {
+  font: 106.25%/1.5 system-ui, -apple-system, 'PingFang SC', sans-serif;
+  -webkit-tap-highlight-color: transparent; /* 按钮自己有按下去的样子，不要系统那层灰 */
+}
+
+/* 苹果手机的“更大字体”不改浏览器的字号，要用它自己的这一种字才跟着变。
+   外面这个条件只有苹果手机和平板才符合，电脑上的这种字太小 */
+@supports (-webkit-touch-callout: none) {
+  html {
+    font: -apple-system-body;
+    line-height: 1.5;
+  }
+}
+
+body {
+  background: var(--page);
+  color: var(--text);
+}
+
+noscript {
+  display: block;
+  padding: 2rem;
+}
+
+/* 撑满一屏，好把按钮压到下半屏。100dvh 是去掉浏览器上下两条栏以后的高度。
+   env(...) 是刘海和底部横条占的地方 */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 480px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+/* 这几层只在宽窗口上分栏用（见最下面“宽窗口”那一段）。
+   contents 是说这一层自己不占地方，里面的东西就像直接放在外面那一层里 */
+.left,
+.right,
+#news-place,
+.reasons,
+.program-says,
+.why {
+  display: contents;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+ul {
+  padding-left: 1.25rem;
+}
+
+/* 店名、地址可能很长，中间没有空格也要能折行，不然会把页面撑宽 */
+p,
+li,
+h2,
+summary {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 按钮和输入框 ---------- */
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+summary,
+.action {
+  cursor: pointer;
+  touch-action: manipulation; /* 连点两下不要放大页面 */
+}
+
+:focus-visible {
+  outline: 3px solid var(--main);
+  outline-offset: 3px;
+}
+
+input[type='text'],
+input[type='number'] {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.9rem;
+  border: 2px solid var(--line);
+  border-radius: 1rem;
+  background: var(--card);
+  color: var(--text);
+  font-size: max(16px, 1rem); /* 比 16px 小的话，苹果手机一点进去就把整个页面放大 */
+}
+
+::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+
+.big {
+  min-height: min(6rem, 18vh); /* 18vh 是屏幕高度的 18%：字调得再大，它也不会占掉半个屏幕 */
+  border: 0;
+  border-radius: 3rem;
+  background: var(--main);
+  color: var(--on-main);
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  box-shadow: 0 0.5rem 0 var(--main-edge);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+/* 按下去：按钮往下走，厚边变薄 */
+.big:active:not(:disabled) {
+  transform: translateY(0.35rem);
+  box-shadow: 0 0.15rem 0 var(--main-edge);
+}
+
+.big.small {
+  min-height: min(3.5rem, 18vh);
+  font-size: 1.4rem;
+  box-shadow: 0 0.3rem 0 var(--main-edge);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.plain {
+  flex: none; /* 旁边的字再长，也不许把它挤扁 */
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 1.4rem;
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: 600;
+}
+
+/* ---------- 你在哪 ---------- */
+
+.where {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* 左边一句话，右边一个按钮。字调得很大、左边不够 10 个字宽的时候，按钮自己折到下一行，
+   不然那句话会被挤成一条竖的 */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.line p {
+  flex: 1 1 10rem;
+}
+
+.where label,
+.token-page label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--soft);
+}
+
+/* ---------- 那只碗 ---------- */
+
+/* 没有店的时候它占满中间的空地，按钮就被推到下半屏，拇指够得着。
+   碗和字靠着按钮放，空出来的留在上面，看着才是一套 */
+.hello {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* 最多占屏幕高度的四分之一 */
+.bowl {
+  width: min(9rem, 25vh);
+  height: min(9rem, 25vh);
+  border-radius: 28%;
+}
+
+/* 抽的时候缩小一点，给下面的进度腾地方 */
+.busy .bowl {
+  width: min(6rem, 15vh);
+  height: min(6rem, 15vh);
+}
+
+.shaking {
+  animation: shake 0.6s ease-in-out infinite;
+}
+
+@keyframes shake {
+  25% {
+    transform: rotate(-8deg) translateY(-4px);
+  }
+  75% {
+    transform: rotate(8deg) translateY(-4px);
+  }
+}
+
+.token-page {
+  justify-content: center;
+}
+
+.token-page .bowl,
+.token-page h1 {
+  align-self: center;
+}
+
+.token-page .big {
+  min-height: 4rem;
+  font-size: 1.3rem;
+  letter-spacing: normal;
+}
+
+/* ---------- 条件 ---------- */
+
+.filters {
+  color: var(--soft);
+}
+
+.filters summary {
+  padding: 0.6rem 0.25rem;
+  font-size: 0.95rem;
+}
+
+.filters fieldset {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: var(--card);
+}
+
+.filters legend {
+  float: left; /* 浏览器会把 legend 画在边框上，这样它才老实待在里面 */
+}
+
+/* 一格至少 8 个字宽，放得下几格就排几格：平常的手机上是二加二，字调大了就一个一行。
+   min(…, 100%) 是说再宽也不许超出外面的框 */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.choices label {
+  position: relative; /* 让看不见的单选框待在自己的格子里，不然选中时页面会跳 */
+}
+
+/* 真的单选框还在，只是看不见，键盘和读屏软件照样能用。看得见的是后面那个 span */
+.choices input {
+  position: absolute;
+  opacity: 0;
+}
+
+.choices span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.4rem; /* 字离圆角远一点。字真要折行，格子会跟着长高 */
+  border: 2px solid var(--line);
+  border-radius: 1.4rem;
+  color: var(--text);
+}
+
+.choices input:checked + span {
+  border-color: var(--main);
+  background: var(--main);
+  color: var(--on-main);
+  font-weight: 700;
+}
+
+/* 光靠颜色，有的人分不出选的是哪个，所以再打个勾 */
+.choices input:checked + span::before {
+  content: '✓';
+}
+
+/* 够宽就四个排一行，不要三加一 */
+@media (min-width: 30rem) {
+  .choices {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.choices input:focus-visible + span {
+  outline: 3px solid var(--main);
+  outline-offset: 3px;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  color: var(--text);
+}
+
+.switch input {
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--main);
+}
+
+/* ---------- 抽的时候 ---------- */
+
+.news {
+  display: grid;
+  gap: 1rem;
+}
+
+/* 里面什么都没有的时候它还占着上下两道空，减掉一道 */
+.news:empty {
+  margin-top: -1rem;
+}
+
+/* 要滚到眼前的东西，上下都留一点空，不要紧贴着屏幕边 */
+.progress .line,
+.error {
+  scroll-margin: 1rem;
+}
+
+.progress {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.progress .line {
+  min-height: 2.75rem; /* “算了”晚一秒才出来，先把高度留好，免得下面的字跳一下 */
+}
+
+/* 正在做的最显眼，做完的淡一档，这样不会从上往下读反 */
+.waiting {
+  font-weight: 700;
+}
+
+/* 一个一闪一闪的小圆点，表示还在动。闪的是它，不是字：字淡下去反而不如做完的显眼 */
+.waiting::before {
+  content: '';
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--main);
+  animation: breathe 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.2;
+  }
+}
+
+.steps,
+.steps-title {
+  color: var(--soft);
+}
+
+.steps-title {
+  font-size: 0.8rem;
+}
+
+.steps {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- 出错 ---------- */
+
+.error {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 1.5rem;
+  background: var(--error);
+  color: var(--on-error);
+}
+
+/* ---------- 卡片 ---------- */
+
+.card-place {
+  scroll-margin-top: calc(0.75rem + env(safe-area-inset-top)); /* 滚过来时上面留一点空 */
+}
+
+/* 不能用 grid：那样底下的 .actions 出不了自己那一格，贴不到屏幕底 */
+.card,
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.card {
+  padding: 1.25rem;
+  border-radius: 1.75rem;
+  background: var(--card);
+  box-shadow: 0 0.5rem 1.5rem rgb(67 40 26 / 15%);
+  animation: pop 0.35s ease-out;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  60% {
+    transform: scale(1.02);
+  }
+}
+
+.card h2 {
+  font-size: 2rem;
+  line-height: 1.25;
+}
+
+.notes {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: var(--notes);
+  color: var(--on-notes);
+}
+
+.watch-out {
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: var(--watch);
+  color: var(--on-watch);
+}
+
+/* AI 说的用虚线框起来，跟程序写的事实一眼分得开 */
+.ai-says {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem 1rem;
+  border: 2px dashed var(--line);
+  border-radius: 1rem;
+}
+
+/* 卡片很长的时候，这一块一直贴在屏幕底下，不用滚到头才够得着。
+   它最高只能贴到 .more 的开头，所以盖不到店名和店名下面那一行。
+   上面那截从透明慢慢变成底色：字往下走是渐渐淡掉的，不会被一刀切成半行 */
+.actions {
+  position: sticky;
+  bottom: 0;
+  padding-top: 2rem;
+  background: linear-gradient(transparent, var(--card) 2rem);
+}
+
+/* 一道线，线上面是字，线下面是按钮 */
+.bar {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem 0 calc(0.5rem + env(safe-area-inset-bottom));
+  border-top: 2px solid var(--action);
+  background: var(--card);
+}
+
+/* 一排两个；少一个的时候，剩下的自己占满。字调得很大、一排放不下就自己折行 */
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.action {
+  flex: 1 1 8rem;
+  display: grid;
+  place-items: center;
+  min-height: 3.25rem;
+  padding: 0.25rem 0.75rem;
+  border: 0;
+  border-radius: 1.6rem;
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.action.main {
+  background: var(--main);
+  color: var(--on-main);
+}
+
+.copied {
+  text-align: center;
+}
+
+/* 屏幕装不下 30 行字：手机横过来，或者在浏览器里把字调得很大。
+   这里的 rem 跟着浏览器的字号走，所以两种情况都管得到 */
+@media (max-height: 30rem) {
+  /* 贴在底下的按钮会挡住半个屏幕，就不贴了，跟着卡片走 */
+  .actions {
+    position: static;
+    padding-top: 0;
+  }
+
+  /* 碗和字排成一行，都小一点，“抽一家”才留得在第一屏 */
+  .page {
+    gap: 0.6rem;
+  }
+
+  .hello {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .hello h1 {
+    font-size: 1.1rem;
+  }
+
+  .bowl {
+    width: min(4rem, 15vh);
+    height: min(4rem, 15vh);
+  }
+
+  /* 抽的时候地方更紧：碗和写地址的框先收起来（地址在最上面那一行里还看得见），
+     做完的只留最新的三条，这样“算了”和进度都在屏幕里 */
+  .busy .hello,
+  .busy .where form,
+  .steps li:nth-child(n + 4) {
+    display: none;
+  }
+
+  .big {
+    font-size: 1.4rem;
+    letter-spacing: normal;
+  }
+
+  .news:empty {
+    margin-top: -0.6rem;
+  }
+}
+
+.fine {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+/* Google 对它的名字怎么写有要求：字体、粗细、大小、不许拆行 */
+.google {
+  color: var(--google);
+  font: 400 0.85rem Roboto, sans-serif;
+  white-space: nowrap;
+}
+
+/* ---------- 宽窗口：左右两栏 ---------- */
+
+/* 从这里往下只管宽到 900 像素的窗口，多半是电脑。上面的都是照手机写的，这里把要变的改掉。
+   这个条件要和 wide.js 里的一模一样 */
+@media (min-width: 900px) {
+  /* 电脑离眼睛没手机那么近，可是屏幕大、字也清楚，用浏览器平常的字号就够，不用手机上的大一号。
+     所有大小都跟着它走，所以整个页面一起小一档。
+     平板不改：它要用上面那种跟着系统变大变小的字 */
+  @supports not (-webkit-touch-callout: none) {
+    html {
+      font-size: 100%;
+    }
+  }
+
+  .token-page {
+    max-width: 34rem;
+  }
+
+  /* 38% 是给字调得很大的人留的：不拦着的话，左边会跟着字一起变宽，把右边挤没了 */
+  .home {
+    display: grid;
+    grid-template-columns: min(22rem, 38%) minmax(0, 1fr);
+    gap: 0;
+    max-width: none;
+    padding: 0;
+  }
+
+  /* ----- 左边：你说了算的 ----- */
+
+  /* 右边往下滚的时候它留在原地。窗口太矮、自己装不下，就自己滚 */
+  .left {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    padding: 1.25rem 1.5rem;
+    background: var(--side);
+  }
+
+  /* 装不下的时候要滚，不许把里面的东西压扁 */
+  .left > * {
+    flex: none;
+  }
+
+  /* 碗和名字排成一行，放在最上面 */
+  .left .hello {
+    order: -1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.9rem;
+  }
+
+  /* vw 是窗口宽度的百分之一。平常的字号碰不到这两个上限；字调得很大时，
+     不拦着的话名字会被挤成竖着一列，把“抽一家”推到屏幕外面 */
+  .left .hello h1 {
+    font-size: min(1.5rem, 3.6vw);
+  }
+
+  .left .bowl {
+    width: min(4rem, 7.2vw);
+    height: min(4rem, 7.2vw);
+  }
+
+  /* 窄窗口上，屏幕太矮时抽的时候会把它收起来；这里它不挡着进度，留着 */
+  .busy .where form {
+    display: block;
+  }
+
+  /* 话短就和按钮排一行；话长了（比如定位没成的原因）自己占一整行，按钮到下一行去，不把字挤成一窄条 */
+  .left .line p {
+    flex-basis: auto;
+  }
+
+  /* 地址写得很长、字又调得很大的时候，这句话能折成六行，把“抽一家”挤到屏幕外面。
+     最多留两行，后面用省略号：整段地址在下面的框里。
+     这几条要一起写，浏览器才会在第二行末尾截断 */
+  .left .line .may-cut {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  /* 屏幕装不下 30 行字的时候（窗口很矮，或者字调得很大），只留一行 */
+  @media (max-height: 30rem) {
+    .left .line .may-cut {
+      -webkit-line-clamp: 1;
+      line-clamp: 1;
+    }
+  }
+
+  .left .plain {
+    min-height: 2.5rem;
+    background: var(--side-action);
+  }
+
+  /* 有没有店都一样高，不然抽一次，下面的条件就跳一下 */
+  .left .big,
+  .left .big.small {
+    min-height: 4rem;
+    margin-bottom: 0.4rem; /* 底下那道厚边不算在按钮的高度里，给它留出来 */
+    font-size: 1.7rem;
+    letter-spacing: 0.1em;
+    box-shadow: 0 0.4rem 0 var(--main-edge);
+  }
+
+  .left .big:active:not(:disabled) {
+    box-shadow: 0 0.1rem 0 var(--main-edge);
+  }
+
+  input[type='text'],
+  input[type='number'] {
+    min-height: 2.75rem;
+  }
+
+  /* 一直摊开着，“点开”的那一行就不用了 */
+  .filters summary {
+    display: none;
+  }
+
+  .filters fieldset {
+    gap: 0.35rem;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  /* 浏览器给 legend 左右各留了一点空，去掉才和下面几行对得齐 */
+  .filters legend {
+    padding: 0;
+  }
+
+  /* 抽的时候改不了，看着也要像改不了。窄窗口上那时候是收着的，不用管 */
+  .where input:disabled,
+  .filters fieldset:disabled {
+    opacity: 0.65;
+  }
+
+  .filters input[type='text'],
+  .filters input[type='number'] {
+    margin-bottom: 0.4rem;
+  }
+
+  .choices {
+    grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
+    margin-bottom: 0.4rem;
+  }
+
+  .choices span {
+    min-height: 2.5rem;
+    background: var(--card);
+  }
+
+  .switch input {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* ----- 右边：它给你的 ----- */
+
+  /* 窗口特别宽的时候不跟着一直变宽，一行字太长读着累 */
+  .right {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 66rem;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .hint {
+    margin: auto;
+    color: var(--soft);
+    font-size: 1.25rem;
+    text-align: center;
+  }
+
+  /* 里面什么都没有的时候整个拿掉，不多占一道空 */
+  .news:empty {
+    display: none;
+  }
+
+  .progress {
+    padding: 1.5rem 2rem;
+    border-radius: 1.75rem;
+    background: var(--card);
+  }
+
+  .waiting {
+    font-size: 1.25rem;
+  }
+
+  .steps-title {
+    font-size: 0.875rem;
+  }
+
+  .error {
+    padding: 1.25rem 2rem;
+  }
+
+  .error .action {
+    justify-self: start;
+    min-width: 10rem;
+  }
+
+  /* 滚过来时把右边最上面那道空也露出来，这样就是滚到页面的头 */
+  .card-place {
+    scroll-margin-top: 2rem;
+  }
+
+  .card {
+    padding: 1.75rem 2rem 1.5rem;
+  }
+
+  .card h2 {
+    font-size: 2.6rem;
+  }
+
+  .facts {
+    font-size: 1.1rem;
+  }
+
+  .more {
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  /* 一格至少 15 个字宽，放得下两格就排两格。两层用的是同一条规矩：
+     有 AI 的时候，外层分成左右两半，左边一半放不下两格，“为什么是它”和“要小心”就上下排；
+     没有 AI 的时候，左边那一格占满，这两块自己就左右排开了 */
+  .reasons,
+  .program-says {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    gap: 1rem 1.5rem;
+    align-content: start;
+  }
+
+  .why {
+    display: block;
+  }
+
+  .watch-out,
+  .ai-says {
+    align-content: start;
+    padding: 0.75rem 1.25rem;
+  }
+
+  /* 渐渐变淡的那一截往上挪，借用和上面那块之间本来就空着的地方：
+     贴底的时候字还是慢慢淡掉，平时又不会空出一大条 */
+  .actions {
+    margin-top: -1rem;
+    padding-top: 1.75rem;
+    background: linear-gradient(transparent, var(--card) 1.75rem);
+  }
+
+  /* 四个按钮排一行；放不下就两个一行 */
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    padding-top: 1rem;
+  }
+
+  .copied {
+    flex: 1 0 100%;
+  }
+
+  .buttons {
+    flex: 1 1 15rem;
+  }
+
+  .action {
+    flex-basis: 7rem;
+    min-height: 3rem;
+  }
+
+  .backups {
+    display: grid;
+    gap: 0.75rem;
+    color: var(--soft);
+  }
+
+  .backups ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* 只有一道边、没有影子：这两张点了没反应，不要看着像能点的 */
+  .backups li {
+    padding: 0.9rem 1.25rem;
+    border: 2px solid var(--action);
+    border-radius: 1.25rem;
+    background: var(--card);
+  }
+
+  .backups .fine span {
+    display: inline-block;
+    margin-right: 0.3em;
+  }
+
+  .backups h3 {
+    color: var(--text);
+    font-size: 1.15rem;
+  }
+}
+
+/* 有的人看动的东西会头晕，在系统里关掉了动画。关了就都不动 */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
