@@ -1,8 +1,10 @@
-# 随机饭店
-
-Random Restaurant: tell it where you are, it finds nearby restaurants, filters them, draws one at random and says why. Runs on your own computer, with your own map keys and your own AI. Docs are in Chinese.
+# <img src="web/icon.svg" width="48" align="center" alt=""> 随机饭店
 
 站在街上不知道吃什么的时候用的小工具：按你的位置找附近的饭店，筛一遍，随机抽一家，说清为什么是它。
+
+Random Restaurant finds places to eat near you, draws one at random and says why. It runs on your own computer, with your own map keys and your own AI. Docs are in Chinese.
+
+[快速试抽](#十分钟抽出第一家) · [网页版](#网页) · [地图钥匙](#换成真的店两把地图钥匙) · [设置](#设置) · [四种 AI](#ai四种用法默认关着) 与 [MCP](#三让你自己的-ai-通过-mcp-来调) · [隐私](#你的资料去了哪儿)与[限制](#哪些没有真的验证过)
 
 - 程序跑在你自己的电脑上，用你自己的地图钥匙、你自己的 AI。没有账号，没有服务器。
 - 三个入口，背后是同一套抽签：**命令行**、**网页**（电脑和手机都能用）、**MCP**（让 Claude Code、Codex 这类 AI 来调它）。
@@ -48,17 +50,40 @@ node src/cli.ts pick
 
 ```sh
 node src/cli.ts pick --address 上海人民广场 --budget 100 --avoid 火锅,烧烤
-node src/cli.ts nearby --lat 31.2304 --lng 121.4737     # 只列出合适的店，不抽
-node src/cli.ts status                                   # 哪家地图能用、AI 开没开
+node src/cli.ts nearby --lat 31.2304 --lng 121.4737
+node src/cli.ts where --address 上海人民广场
+node src/cli.ts status
 ```
+
+- `pick`：抽一家。
+- `nearby`：只列出合适的店，不抽。
+- `where`：这个地址查到的是哪里、会用哪家地图。
+- `status`：哪家地图能用、AI 开没开。
+
+觉得找来的店不在你附近，先用 `where` 看一眼。它收一段地址，或者一对 `--lat`、`--lng`，告诉你三件事：地址查到的是哪个地方、坐标算中国大陆还是其余、会用高德还是 Google。它不找店。查地址要用地图钥匙；一把都没配的时候，地址不会真的去查，出来的是样例的中心点，来源也只写“编的样例”。
+
+三个入口在 `package.json` 里也各有一个短名字，效果一样：
+
+| 短的 | 等于 |
+|---|---|
+| `npm run fandian -- pick --budget 100` | `node src/cli.ts pick --budget 100`（参数前面要多写一个 `--`） |
+| `npm run serve` | `node src/server.ts` |
+| `npm run mcp` | `node src/mcp.ts` |
 
 命令行不会自己定位。没配钥匙时不给位置也能抽（用的是样例）；配了钥匙以后，要用 `--lat`、`--lng` 或者 `--address` 告诉它你在哪。
 
 ## 网页
 
+先起后台，让它一直开着：
+
 ```sh
-node src/server.ts                                       # 让它一直开着
-node src/cli.ts link --base http://127.0.0.1:8787        # 另开一个窗口，打出一条带令牌的网址
+node src/server.ts
+```
+
+再另开一个终端窗口，打出一条带令牌的网址：
+
+```sh
+node src/cli.ts link --base http://127.0.0.1:8787
 ```
 
 把打出来的网址贴进浏览器。页面上有一只饭碗和一个“抽一家”的按钮；窗口宽的时候左边是条件、右边是抽出来的店，窄的时候是手机的样子。
@@ -90,9 +115,11 @@ node src/cli.ts link --base http://127.0.0.1:8787        # 另开一个窗口，
 
 ```sh
 mkdir -p ~/.random-restaurant
-cp -n example.config.json ~/.random-restaurant/config.json     # -n：已经有了就不盖
-chmod 600 ~/.random-restaurant/config.json                     # 里面要放钥匙，只许你自己读写
+cp -n example.config.json ~/.random-restaurant/config.json
+chmod 600 ~/.random-restaurant/config.json
 ```
+
+`cp` 的 `-n` 是已经有了就不盖。`chmod 600` 是只许你自己读写，因为里面要放钥匙。
 
 **已经有这个文件了就别抄，直接打开往里加。** 起过服务或者跑过 `link` 的话，里面有一行 `api_token`，是网页的令牌，盖掉了网页就要重新连。
 
@@ -111,6 +138,8 @@ chmod 600 ~/.random-restaurant/config.json                     # 里面要放钥
 | `openai_base_url`、`openai_model`、`openai_api_key` | | `openai` 用的地址、型号、钥匙 | 地址和型号必须写 |
 | `openai_json` | | `openai` 怎么要它只回 JSON：`object`、`schema`、`none` | `object` |
 | `api_token` | | 网页用的令牌，起服务或 `link` 时自动生成 | 自动生成 |
+| | `RR_AI_MODEL` | 只给 `claude-code` 换型号，盖过 `ai_model` | 照 `ai_model` |
+| | `RR_AI_COMMAND` | `claude-code` 去运行哪条命令。`claude` 不在默认的位置，或者查问题时想换成假的 AI，才用得上 | `claude` |
 | | `RR_HOST`、`RR_PORT` | 后台听哪里 | `127.0.0.1`、`8787` |
 | | `RR_HOME` | 放设置和小本子的文件夹 | `~/.random-restaurant` |
 
@@ -191,6 +220,7 @@ codex mcp add random-restaurant -- node "$(pwd)/src/mcp.ts"
 { "mcpServers": { "random-restaurant": { "command": "node", "args": ["/完整路径/random-restaurant-app/src/mcp.ts"] } } }
 ```
 
+- 接到客户端里要像上面这样直接写 `node`，别写 `npm run mcp`：它要在项目文件夹里跑才认得，有的版本的 npm 还会先多打几行字，客户端读不懂。
 - 桌面上的客户端常常找不到用版本管理工具装的 `node`，那就把 `node` 也写成完整路径（`which node` 看）。
 - 地图的钥匙写进设置文件，别指望客户端把环境变量带过来。改完要重开客户端。
 - 三个工具：`recommend_restaurant`（抽一家）、`list_nearby_restaurants`（列出附近合适的）、`service_status`（现在用的是不是真的地图）。
@@ -202,7 +232,7 @@ codex mcp add random-restaurant -- node "$(pwd)/src/mcp.ts"
 { "ai": "claude-code" }
 ```
 
-后台会去运行你电脑上的 `claude` 命令，用的是**你自己登录着的那个账号**，只适合给自己用。型号用 `ai_model`。Anthropic 的[说明](https://code.claude.com/docs/en/legal-and-compliance)写的是：做给别人用的产品和服务应该走 API 钥匙，不许把别人的请求经订阅的登录转过去。所以这一种默认关着，也不要拿它给别人提供服务。
+后台会去运行你电脑上的 `claude` 命令，用的是**你自己登录着的那个账号**，只适合给自己用。型号用 `ai_model`，临时想换一个就用环境变量 `RR_AI_MODEL`。Anthropic 的[说明](https://code.claude.com/docs/en/legal-and-compliance)写的是：做给别人用的产品和服务应该走 API 钥匙，不许把别人的请求经订阅的登录转过去。所以这一种默认关着，也不要拿它给别人提供服务。
 
 ## 你的资料去了哪儿
 
@@ -228,10 +258,16 @@ codex mcp add random-restaurant -- node "$(pwd)/src/mcp.ts"
 
 ## 想改代码
 
-- 没有成套的测试，也不用打包：Node 22 直接跑 TypeScript。改完跑一下这条，种子和时间都定住了，定下来的应该还是“梦里没有的本帮菜”：
+- 没有成套的测试，也不用打包：Node 22 直接跑 TypeScript。改完跑一下这条，用的是样例，种子和时间都定住了，定下来的应该还是“梦里没有的本帮菜”：
 
   ```sh
-  node src/cli.ts pick --seed 1 --now 2026-12-29T12:10:00+08:00
+  node src/cli.ts pick --seed 1 --now 2026-12-29T12:10:00+08:00 --source sample
+  ```
+
+- 不想花额度，也能把“让 AI 看资料”这一步跑一遍，用仓库里那个假的 AI：
+
+  ```sh
+  RR_AI=claude-code RR_AI_COMMAND="node samples/fake-ai.mjs" node src/cli.ts pick --ai --source sample
   ```
 
 - 查问题用的两个子命令都不联网：`request` 只看会发什么请求，`parse` 把一份存好的返回读成店的列表。
